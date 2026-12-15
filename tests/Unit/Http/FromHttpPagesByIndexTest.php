@@ -346,7 +346,7 @@ final class FromHttpPagesByIndexTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('fromHttpPagesByIndex() expects prefetch to be at least 1, 0 given');
-        ALinqLazyCollection::fromHttpPagesByIndex(fn() => null, fn() => [], 0);
+        $ignored = ALinqLazyCollection::fromHttpPagesByIndex(fn() => null, fn() => [], 0);
     }
 
     public function testCallbacksOfTheWrongShapeAreReported(): void
@@ -354,28 +354,28 @@ final class FromHttpPagesByIndexTest extends TestCase
         $url = self::server()->url('/indexed', ['run' => self::newRun(), 'pages' => 1, 'per' => 1]);
 
         try {
-            ALinqLazyCollection::fromHttpPagesByIndex(fn() => 42, fn() => [])->toArray();
+            $ignored = ALinqLazyCollection::fromHttpPagesByIndex(fn() => 42, fn() => [])->toArray();
             $this->fail('An int is not a request.');
         } catch (UnexpectedValueException $e) {
             $this->assertSame('fromHttpPagesByIndex(): $requestFor must return an HttpPageRequest, a URL or null, int given for page index 0.', $e->getMessage());
         }
 
         try {
-            ALinqLazyCollection::fromHttpPagesByIndex(fn() => $url, fn() => 'items')->toArray();
+            $ignored = ALinqLazyCollection::fromHttpPagesByIndex(fn() => $url, fn() => 'items')->toArray();
             $this->fail('A string is not a page of items.');
         } catch (UnexpectedValueException $e) {
             $this->assertSame('fromHttpPagesByIndex(): $parsePage must return the iterable items of the page, string given for page index 0.', $e->getMessage());
         }
 
         try {
-            ALinqLazyCollection::fromHttpPagesByIndex(fn() => $url, fn() => [1], 1, fn() => 1)->toArray();
+            $ignored = ALinqLazyCollection::fromHttpPagesByIndex(fn() => $url, fn() => [1], 1, fn() => 1)->toArray();
             $this->fail('1 is not a bool.');
         } catch (UnexpectedValueException $e) {
             $this->assertSame('fromHttpPagesByIndex(): $until must return a bool, int given for page index 0.', $e->getMessage());
         }
 
         try {
-            ALinqLazyCollection::fromHttpPagesByIndex(fn() => 'file:///etc/passwd', fn() => [])->toArray();
+            $ignored = ALinqLazyCollection::fromHttpPagesByIndex(fn() => 'file:///etc/passwd', fn() => [])->toArray();
             $this->fail('Only http(s) URLs.');
         } catch (InvalidArgumentException $e) {
             $this->assertStringStartsWith('HttpPageRequest requires an absolute http or https URL', $e->getMessage());

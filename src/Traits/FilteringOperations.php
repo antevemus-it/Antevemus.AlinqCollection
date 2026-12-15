@@ -30,7 +30,7 @@ use UnderflowException;
  * is never between. Since 2.2.0 (forward 047) distinct()/distinctBy() accept an
  * IALinqEqualityComparer as the identity (ALinqContract::distinct(), shared with the lazy side).
  *
- * @version    2.2.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -43,6 +43,7 @@ trait FilteringOperations
      * Filter elements (Where in LINQ)
      * Reindexes numeric arrays (lists), preserves keys for associative arrays
      */
+    #[\NoDiscard]
     public function where(callable $predicate): IALinqCollection
     {
         $filtered = array_filter($this->items, ALinqCallable::withKey($predicate), ARRAY_FILTER_USE_BOTH);
@@ -58,6 +59,7 @@ trait FilteringOperations
      * @param string $field Property name or dot-notation path, read by the shared accessor (PropertyAccess)
      * @param array $values The accepted values
      */
+    #[\NoDiscard]
     public function whereIn(string $field, array $values): IALinqCollection
     {
         return $this->where(ALinqContract::fieldPredicate('in', $field, [$values]));
@@ -71,6 +73,7 @@ trait FilteringOperations
      * @param string $field Property name or dot-notation path, read by the shared accessor (PropertyAccess)
      * @param array $values The rejected values
      */
+    #[\NoDiscard]
     public function whereNotIn(string $field, array $values): IALinqCollection
     {
         return $this->where(ALinqContract::fieldPredicate('notIn', $field, [$values]));
@@ -84,6 +87,7 @@ trait FilteringOperations
      *
      * @param string $field Property name or dot-notation path, read by the shared accessor (PropertyAccess)
      */
+    #[\NoDiscard]
     public function whereBetween(string $field, mixed $min, mixed $max): IALinqCollection
     {
         return $this->where(ALinqContract::fieldPredicate('between', $field, [$min, $max]));
@@ -94,6 +98,7 @@ trait FilteringOperations
      *
      * @throws InvalidArgumentException when $count is negative
      */
+    #[\NoDiscard]
     public function take(int $count): IALinqCollection
     {
         ALinqContract::requireAtLeast($count, 0, 'count', 'take');
@@ -106,6 +111,7 @@ trait FilteringOperations
      *
      * @throws InvalidArgumentException when $count is negative
      */
+    #[\NoDiscard]
     public function skip(int $count): IALinqCollection
     {
         ALinqContract::requireAtLeast($count, 0, 'count', 'skip');
@@ -125,6 +131,7 @@ trait FilteringOperations
      * @param callable|null $keySelector `fn($item)` or `fn($item, $key)`; the item itself when null
      * @param IALinqEqualityComparer|null $comparer Identity of the item or of its selected key
      */
+    #[\NoDiscard]
     public function distinct(?callable $keySelector = null, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         $selector = $keySelector === null ? null : ALinqCallable::withKey($keySelector);
@@ -139,6 +146,7 @@ trait FilteringOperations
      * A stored null is an element like any other: only the absence of a match returns
      * the default (RN-05).
      */
+    #[\NoDiscard]
     public function firstOrDefault($default = null, ?callable $predicate = null)
     {
         $key = $this->firstKey($predicate);
@@ -148,6 +156,7 @@ trait FilteringOperations
     /**
      * Get last element matching predicate or the default (LastOrDefault in LINQ)
      */
+    #[\NoDiscard]
     public function lastOrDefault($default = null, ?callable $predicate = null)
     {
         $key = $this->lastKey($predicate);
@@ -159,6 +168,7 @@ trait FilteringOperations
      *
      * @throws UnderflowException when the collection is empty or no element matches
      */
+    #[\NoDiscard]
     public function first(?callable $predicate = null)
     {
         $key = $this->firstKey($predicate);
@@ -177,6 +187,7 @@ trait FilteringOperations
      *
      * @throws UnderflowException when the collection is empty or no element matches
      */
+    #[\NoDiscard]
     public function last(?callable $predicate = null)
     {
         $key = $this->lastKey($predicate);
@@ -220,6 +231,7 @@ trait FilteringOperations
      *
      * @throws OverflowException when more than one element matches
      */
+    #[\NoDiscard]
     public function singleOrDefault($default = null, ?callable $predicate = null)
     {
         $filtered = $predicate === null
@@ -240,6 +252,7 @@ trait FilteringOperations
      * Find the first key that matches the predicate
      * Leverages PHP 8.4's array_find_key function
      */
+    #[\NoDiscard]
     public function findKey(callable $predicate)
     {
         return array_find_key($this->items, ALinqCallable::withKey($predicate));
@@ -251,6 +264,7 @@ trait FilteringOperations
      * @param int|string $key The key to check for existence.
      * @return bool Returns true if the key exists, false otherwise.
      */
+    #[\NoDiscard]
     public function keyExists(int|string $key): bool
     {
         return array_key_exists($key, $this->items);
@@ -266,6 +280,7 @@ trait FilteringOperations
      *
      * @throws InvalidArgumentException when $size is below 1
      */
+    #[\NoDiscard]
     public function chunk(int $size): IALinqCollection
     {
         ALinqContract::requireAtLeast($size, 1, 'size', 'chunk');
@@ -284,6 +299,7 @@ trait FilteringOperations
      *
      * @throws InvalidArgumentException when $size is negative
      */
+    #[\NoDiscard]
     public function pad(int $size, $value): IALinqCollection
     {
         ALinqContract::requireAtLeast($size, 0, 'size', 'pad');
@@ -300,6 +316,7 @@ trait FilteringOperations
      *
      * A dictionary keeps each item under its key; only the order changes.
      */
+    #[\NoDiscard]
     public function shuffle(): IALinqCollection
     {
         if (array_is_list($this->items)) {
@@ -325,6 +342,7 @@ trait FilteringOperations
      *                                taken as is, an int answer follows `<=>` (0 = equal)
      * @return bool True if the collection contains the specified element, otherwise false
      */
+    #[\NoDiscard]
     public function contains($value, ?callable $comparer = null): bool
     {
         if ($comparer !== null) {
@@ -343,6 +361,7 @@ trait FilteringOperations
      * @param IALinqEqualityComparer|null $comparer Identity of the selected key (since 2.2.0)
      * @return self A collection of distinct elements based on the key selector
      */
+    #[\NoDiscard]
     public function distinctBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->distinct($keySelector, $comparer);

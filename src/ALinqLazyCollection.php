@@ -95,7 +95,7 @@ use WeakMap;
  * toDictionary(), toLookup(), exceptByKeys() and intersectByKeys(); a seed selector `fn($key)`
  * in aggregateBy(); and fromHttpPagesByIndex(), several pages in flight on one curl multi handle.
  *
- * @version    2.4.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq
  * @author     Heliton Junior
@@ -200,6 +200,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When `$isList` is given for a source that is not a Closure
      */
+    #[\NoDiscard]
     public static function from(iterable|callable $source, ?bool $isList = null): self
     {
         if ($isList !== null && !($source instanceof Closure)) {
@@ -227,6 +228,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws RuntimeException When the path is a directory or the file cannot be opened
      *                          (both deferred to the first traversal)
      */
+    #[\NoDiscard]
     public static function fromFile(string $filePath, int $bufferSize = 4096, ?callable $lineParser = null): self
     {
         if ($bufferSize <= 0) {
@@ -286,6 +288,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *                          `$separator = null`, when the separator is ambiguous, the
      *                          first record exceeds 64 KiB or the stream cannot seek
      */
+    #[\NoDiscard]
     public static function fromCsv(
         string $filePath,
         ?string $separator = ',',
@@ -529,6 +532,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *                          or on the first traversal when the statement is already bound
      *                          to another lazy collection
      */
+    #[\NoDiscard]
     public static function fromCursor(PDOStatement $statement, ?callable $rowMapper = null): self
     {
         return self::pipe(self::singlePassCursorFactory($statement, $rowMapper), true);
@@ -587,6 +591,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * Since 2.3.0 (forward 052): the shape this collection propagates through pipe(), as set by its
      * source (from(), the factories) or by the operator that built it.
      */
+    #[\NoDiscard]
     public function isList(): ?bool
     {
         return $this->sourceIsList;
@@ -601,6 +606,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws LogicException When ext-curl is not loaded
      */
+    #[\NoDiscard]
     public static function fromHttpPages(callable $requestFor, callable $parsePage, ?HttpPageOptions $options = null): self
     {
         if (!function_exists('curl_multi_init')) {
@@ -628,6 +634,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws InvalidArgumentException When $prefetch is below 1
      * @throws LogicException When ext-curl is not loaded
      */
+    #[\NoDiscard]
     public static function fromHttpPagesByIndex(
         callable $requestFor,
         callable $parsePage,
@@ -654,6 +661,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public static function empty(): self
     {
         return self::pipe(static fn() => [], true);
@@ -664,6 +672,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the step is below 1
      */
+    #[\NoDiscard]
     public static function range(int $start, int $end, int $step = 1): self
     {
         ALinqContract::requireAtLeast($step, 1, 'step', 'range');
@@ -686,6 +695,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the count is negative
      */
+    #[\NoDiscard]
     public static function repeat(mixed $element, int $count): self
     {
         ALinqContract::requireAtLeast($count, 0, 'count', 'repeat');
@@ -713,6 +723,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function where(callable $predicate): self
     {
         $predicate = ALinqCallable::withKey($predicate);
@@ -733,6 +744,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function whereNot(callable $predicate): self
     {
         $predicate = ALinqCallable::withKey($predicate);
@@ -742,6 +754,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function whereIn(string $field, array $values): self
     {
         return $this->where(ALinqContract::fieldPredicate('in', $field, [$values]));
@@ -750,6 +763,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function whereNotIn(string $field, array $values): self
     {
         return $this->where(ALinqContract::fieldPredicate('notIn', $field, [$values]));
@@ -758,6 +772,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function whereBetween(string $field, mixed $min, mixed $max): self
     {
         return $this->where(ALinqContract::fieldPredicate('between', $field, [$min, $max]));
@@ -766,6 +781,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function select(callable $selector): self
     {
         $selector = ALinqCallable::withKey($selector);
@@ -789,6 +805,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws UnexpectedValueException When the selector returns a non-iterable value (at traversal)
      */
+    #[\NoDiscard]
     public function selectMany(callable $selector): self
     {
         $selector = ALinqCallable::withKey($selector);
@@ -814,6 +831,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the count is negative
      */
+    #[\NoDiscard]
     public function take(int $count): self
     {
         ALinqContract::requireAtLeast($count, 0, 'count', 'take');
@@ -844,6 +862,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the count is negative
      */
+    #[\NoDiscard]
     public function skip(int $count): self
     {
         ALinqContract::requireAtLeast($count, 0, 'count', 'skip');
@@ -868,6 +887,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function takeWhile(callable $predicate): self
     {
         $predicate = ALinqCallable::withKey($predicate);
@@ -889,6 +909,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function skipWhile(callable $predicate): self
     {
         $predicate = ALinqCallable::withKey($predicate);
@@ -918,6 +939,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * arrays, by identity for objects (RN-06); or, since 2.2.0, by an IALinqEqualityComparer
      * (ALinqContract::distinct(), shared with the eager side).
      */
+    #[\NoDiscard]
     public function distinct(?callable $keySelector = null, ?IALinqEqualityComparer $comparer = null): self
     {
         $keySelector = $keySelector === null ? null : ALinqCallable::withKey($keySelector);
@@ -936,6 +958,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function distinctBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): self
     {
         return $this->distinct($keySelector, $comparer);
@@ -951,6 +974,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the size is below 1
      */
+    #[\NoDiscard]
     public function chunk(int $size): self
     {
         ALinqContract::requireAtLeast($size, 1, 'size', 'chunk');
@@ -981,6 +1005,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When the size is negative
      */
+    #[\NoDiscard]
     public function pad(int $size, mixed $value): self
     {
         ALinqContract::requireAtLeast($size, 0, 'size', 'pad');
@@ -1010,6 +1035,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * A sequence operation (RN-17): the result is always a reindexed list, nothing is
      * overwritten.
      */
+    #[\NoDiscard]
     public function concat(iterable|callable $second): self
     {
         return self::pipe(function () use ($second) {
@@ -1027,6 +1053,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function zip(iterable|callable $second, ?callable $resultSelector = null): self
     {
         return self::pipe(function () use ($second, $resultSelector) {
@@ -1059,6 +1086,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * A deferred stage (2.4.0): on traversal the inner side is read once and indexed, then this
      * stream flows (O(inner) memory, as leftJoin()); a list, in outer order.
      */
+    #[\NoDiscard]
     public function join(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, callable $resultSelector, ?IALinqEqualityComparer $comparer = null): self
     {
         return self::pipe(
@@ -1072,6 +1100,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * A deferred stage (2.4.0), as join(): one result per outer item, its matches an ALinqCollection.
      */
+    #[\NoDiscard]
     public function groupJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, callable $resultSelector, ?IALinqEqualityComparer $comparer = null): self
     {
         return self::pipe(
@@ -1083,6 +1112,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function leftJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): self
     {
         return self::pipe(
@@ -1094,6 +1124,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function rightJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): self
     {
         return self::pipe(
@@ -1105,6 +1136,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function fullJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): self
     {
         return self::pipe(
@@ -1116,6 +1148,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function orderBy(callable $keySelector, ?callable $comparer = null): self
     {
         return self::orderedStage($this, [[ALinqCallable::withKey($keySelector), 1, $comparer]]);
@@ -1124,6 +1157,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function orderByDescending(callable $keySelector, ?callable $comparer = null): self
     {
         return self::orderedStage($this, [[ALinqCallable::withKey($keySelector), -1, $comparer]]);
@@ -1138,6 +1172,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a key is not int, string or BackedEnum (at traversal)
      */
+    #[\NoDiscard]
     public function groupBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): self
     {
         $keySelector = ALinqCallable::withKey($keySelector);
@@ -1155,6 +1190,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a key is not int, string or BackedEnum (at traversal)
      */
+    #[\NoDiscard]
     public function countBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): self
     {
         $keySelector = ALinqCallable::withKey($keySelector);
@@ -1173,6 +1209,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a key is not int, string or BackedEnum (at traversal)
      */
+    #[\NoDiscard]
     public function aggregateBy(callable $keySelector, mixed $seed, callable $func, ?IALinqEqualityComparer $comparer = null, ?callable $seedSelector = null): self
     {
         $keySelector = ALinqCallable::withKey($keySelector);
@@ -1188,6 +1225,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a key is not valid, or (Throw) is produced twice
      */
+    #[\NoDiscard]
     public function toDictionary(callable $keySelector, ?callable $elementSelector = null, DuplicateKeyPolicy $onDuplicate = DuplicateKeyPolicy::Throw, ?IALinqEqualityComparer $comparer = null): array
     {
         return ALinqContract::dictionary(
@@ -1206,6 +1244,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a key is not int, string or BackedEnum
      */
+    #[\NoDiscard]
     public function toLookup(callable $keySelector, ?callable $elementSelector = null, ?IALinqEqualityComparer $comparer = null): ALinqLookup
     {
         return ALinqContract::lookup(
@@ -1222,6 +1261,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * A deferred stage (2.2.0): on traversal the keys are read first (O(keys)), then the
      * stream flows, remembering the keys already emitted.
      */
+    #[\NoDiscard]
     public function exceptByKeys(iterable $keys, callable $keySelector, ?IALinqEqualityComparer $comparer = null): self
     {
         return $this->keyedSetStage($keys, $keySelector, false, $comparer);
@@ -1232,6 +1272,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * A deferred stage (2.2.0), as exceptByKeys().
      */
+    #[\NoDiscard]
     public function intersectByKeys(iterable $keys, callable $keySelector, ?IALinqEqualityComparer $comparer = null): self
     {
         return $this->keyedSetStage($keys, $keySelector, true, $comparer);
@@ -1257,6 +1298,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws LogicException When this stage does not come straight from orderBy*()/thenBy*()
      */
+    #[\NoDiscard]
     public function thenBy(callable $keySelector, ?callable $comparer = null): self
     {
         return $this->appendOrdering('thenBy', $keySelector, $comparer, 1);
@@ -1267,6 +1309,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws LogicException When this stage does not come straight from orderBy*()/thenBy*()
      */
+    #[\NoDiscard]
     public function thenByDescending(callable $keySelector, ?callable $comparer = null): self
     {
         return $this->appendOrdering('thenByDescending', $keySelector, $comparer, -1);
@@ -1355,6 +1398,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function remember(): self
     {
         // Resumable memoization (review 2026-10-08, 4.2 and 4.12). The buffer holds
@@ -1404,6 +1448,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws UnderflowException When the collection is empty or no element matches
      */
+    #[\NoDiscard]
     public function first(?callable $predicate = null): mixed
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1423,6 +1468,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function firstOrDefault(mixed $default = null, ?callable $predicate = null): mixed
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1440,6 +1486,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws UnderflowException When the collection is empty or no element matches
      */
+    #[\NoDiscard]
     public function last(?callable $predicate = null): mixed
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1467,6 +1514,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function lastOrDefault(mixed $default = null, ?callable $predicate = null): mixed
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1487,6 +1535,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws UnderflowException When the collection is empty or no element matches
      * @throws OverflowException When more than one element (or matching element) exists
      */
+    #[\NoDiscard]
     public function single(?callable $predicate = null): mixed
     {
         return ALinqContract::single($this, $predicate === null ? null : ALinqCallable::withKey($predicate));
@@ -1497,6 +1546,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws OverflowException When more than one element matches
      */
+    #[\NoDiscard]
     public function singleOrDefault(mixed $default = null, ?callable $predicate = null): mixed
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1524,6 +1574,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * Without a predicate, answers whether the collection has at least one item (LINQ Any()).
      */
+    #[\NoDiscard]
     public function any(?callable $predicate = null): bool
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1542,6 +1593,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * Vacuous truth: an empty collection satisfies every predicate (RN-14). Without a
      * predicate, answers whether every item is truthy.
      */
+    #[\NoDiscard]
     public function all(?callable $predicate = null): bool
     {
         $predicate = $predicate === null
@@ -1563,6 +1615,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * Without a comparer the match is strict (===). A comparer may answer bool (true =
      * equal) or an int in the `<=>` convention (0 = equal), RN-09.
      */
+    #[\NoDiscard]
     public function contains(mixed $value, ?callable $comparer = null): bool
     {
         $equals = $comparer === null ? null : ALinqContract::equality($comparer);
@@ -1580,6 +1633,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * With a predicate, counts the items that satisfy it (RN-23).
      */
+    #[\NoDiscard]
     public function count(?callable $predicate = null): int
     {
         $predicate = $predicate === null ? null : ALinqCallable::withKey($predicate);
@@ -1600,6 +1654,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a value is not numeric
      */
+    #[\NoDiscard]
     public function sum(?callable $selector = null): int|float
     {
         $selector = $selector === null ? null : ALinqCallable::withKey($selector);
@@ -1622,6 +1677,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws UnderflowException When the collection is empty or holds only null
      * @throws InvalidArgumentException When a value is not numeric
      */
+    #[\NoDiscard]
     public function average(?callable $selector = null): int|float
     {
         return $this->mean($selector, false, null);
@@ -1635,6 +1691,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a value is not numeric
      */
+    #[\NoDiscard]
     public function averageOrDefault(mixed $default = null, ?callable $selector = null): mixed
     {
         return $this->mean($selector, true, $default);
@@ -1676,6 +1733,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws UnderflowException When the collection is empty or holds only null
      * @throws InvalidArgumentException When a value is not comparable (array, non-DateTime object)
      */
+    #[\NoDiscard]
     public function min(?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'min', -1, false, null);
@@ -1688,6 +1746,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a value is not comparable (array, non-DateTime object)
      */
+    #[\NoDiscard]
     public function minOrDefault(mixed $default = null, ?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'min', -1, true, $default);
@@ -1701,6 +1760,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      * @throws UnderflowException When the collection is empty or holds only null
      * @throws InvalidArgumentException When a value is not comparable (array, non-DateTime object)
      */
+    #[\NoDiscard]
     public function max(?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'max', 1, false, null);
@@ -1713,6 +1773,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException When a value is not comparable (array, non-DateTime object)
      */
+    #[\NoDiscard]
     public function maxOrDefault(mixed $default = null, ?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'max', 1, true, $default);
@@ -1759,6 +1820,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws UnderflowException When the collection is empty
      */
+    #[\NoDiscard]
     public function minBy(callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'minBy', -1, false, null);
@@ -1769,6 +1831,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * One traversal, like minBy(); an empty collection returns $default.
      */
+    #[\NoDiscard]
     public function minByOrDefault(mixed $default, callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'minBy', -1, true, $default);
@@ -1779,6 +1842,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws UnderflowException When the collection is empty
      */
+    #[\NoDiscard]
     public function maxBy(callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'maxBy', 1, false, null);
@@ -1789,6 +1853,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * One traversal, like maxBy(); an empty collection returns $default.
      */
+    #[\NoDiscard]
     public function maxByOrDefault(mixed $default, callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'maxBy', 1, true, $default);
@@ -1828,6 +1893,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function aggregate(mixed $seed, callable $func): mixed
     {
         $acc = $seed;
@@ -1845,6 +1911,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
      *
      * @throws InvalidArgumentException For a value that has no text
      */
+    #[\NoDiscard]
     public function implode(string $separator = '', ?callable $selector = null): string
     {
         return ALinqContract::implode($this, $separator, $selector === null ? null : ALinqCallable::withKey($selector));
@@ -1866,6 +1933,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function toArray(): array
     {
         return self::materialize($this, $this->sourceIsList);
@@ -1955,6 +2023,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function toCollection(): ALinqCollection
     {
         return ALinqCollection::from($this->toArray());
@@ -1963,6 +2032,7 @@ final class ALinqLazyCollection implements IALinqLazyCollection, JsonSerializabl
     /**
      * {@inheritdoc}
      */
+    #[\NoDiscard]
     public function toObject(): stdClass
     {
         return (object)$this->toArray();

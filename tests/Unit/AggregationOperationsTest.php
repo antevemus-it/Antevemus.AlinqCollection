@@ -174,7 +174,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->expectException(\UnderflowException::class);
 
-        ALinqCollection::empty()->average();
+        $ignored = ALinqCollection::empty()->average();
     }
 
     /**
@@ -222,7 +222,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->expectException(\UnderflowException::class);
 
-        ALinqCollection::empty()->min();
+        $ignored = ALinqCollection::empty()->min();
     }
 
     /**
@@ -270,7 +270,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->expectException(\UnderflowException::class);
 
-        ALinqCollection::empty()->max();
+        $ignored = ALinqCollection::empty()->max();
     }
 
     // ===== PRODUCT TESTS =====
@@ -491,7 +491,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->expectException(\UnderflowException::class);
 
-        ALinqCollection::empty()->maxBy(fn($item) => $item['value']);
+        $ignored = ALinqCollection::empty()->maxBy(fn($item) => $item['value']);
     }
 
     /**
@@ -536,7 +536,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->expectException(\UnderflowException::class);
 
-        ALinqCollection::empty()->minBy(fn($item) => $item['value']);
+        $ignored = ALinqCollection::empty()->minBy(fn($item) => $item['value']);
     }
 
     /**
@@ -611,29 +611,29 @@ class AggregationOperationsTest extends TestCase
         $this->assertSame(2.5, ALinqCollection::from([['v' => 2], ['v' => null], ['v' => 3]])->average(fn($i) => $i['v']));
 
         try {
-            ALinqCollection::from([null, null])->average();
+            $ignored = ALinqCollection::from([null, null])->average();
             $this->fail('average() over nulls only must throw');
         } catch (\UnderflowException) {
         }
         try {
-            ALinqCollection::from([null])->max();
+            $ignored = ALinqCollection::from([null])->max();
             $this->fail('max() over nulls only must throw');
         } catch (\UnderflowException) {
         }
 
         try {
-            ALinqCollection::from([1, 'a'])->sum();
+            $ignored = ALinqCollection::from([1, 'a'])->sum();
             $this->fail('sum() of a non-numeric string must throw');
         } catch (\InvalidArgumentException $e) {
             $this->assertStringContainsString('sum() expects numeric values, string found at key 1', $e->getMessage());
         }
         try {
-            ALinqCollection::from([[1]])->average();
+            $ignored = ALinqCollection::from([[1]])->average();
             $this->fail('average() of an array must throw');
         } catch (\InvalidArgumentException) {
         }
         try {
-            ALinqCollection::from([1, new \stdClass()])->min();
+            $ignored = ALinqCollection::from([1, new \stdClass()])->min();
             $this->fail('min() of an object must throw');
         } catch (\InvalidArgumentException) {
         }
@@ -754,7 +754,7 @@ class AggregationOperationsTest extends TestCase
     {
         $this->assertSame('d', ALinqCollection::from([])->singleOrDefault('d'));
         $this->expectException(\UnderflowException::class);
-        ALinqCollection::from([])->single();
+        $ignored = ALinqCollection::from([])->single();
     }
 
     private function assertThrowsWithMessage(string $class, string $message, \Closure $call): void

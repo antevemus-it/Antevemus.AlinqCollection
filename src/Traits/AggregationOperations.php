@@ -49,7 +49,7 @@ use UnderflowException;
  * keys equal under it are one group, named by the first seen), and aggregateBy() takes a seed
  * selector `fn($key)` that returns the seed of each group (the `seedSelector` of .NET 9).
  *
- * @version    2.4.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -62,6 +62,7 @@ trait AggregationOperations
      * Check if any element satisfies predicate (Any in LINQ)
      * Without a predicate: whether the collection has at least one element.
      */
+    #[\NoDiscard]
     public function any(?callable $predicate = null): bool
     {
         if ($predicate === null) {
@@ -79,6 +80,7 @@ trait AggregationOperations
      * @throws UnderflowException when the collection is empty or no element matches
      * @throws OverflowException when more than one element (or matching element) exists
      */
+    #[\NoDiscard]
     public function single(?callable $predicate = null): mixed
     {
         return ALinqContract::single($this->items, $predicate === null ? null : ALinqCallable::withKey($predicate));
@@ -88,6 +90,7 @@ trait AggregationOperations
      * Check if all elements satisfy predicate (All in LINQ)
      * Without a predicate: whether every element is truthy. Vacuously true when empty.
      */
+    #[\NoDiscard]
     public function all(?callable $predicate = null): bool
     {
         $predicate = $predicate === null ? static fn($item) => (bool) $item : ALinqCallable::withKey($predicate);
@@ -138,6 +141,7 @@ trait AggregationOperations
      *
      * @throws InvalidArgumentException for a value that is not numeric
      */
+    #[\NoDiscard]
     public function sum(?callable $selector = null): int|float
     {
         return array_sum($this->numericValues($selector, 'sum'));
@@ -149,6 +153,7 @@ trait AggregationOperations
      * @throws UnderflowException when the collection is empty or holds only nulls
      * @throws InvalidArgumentException for a value that is not numeric
      */
+    #[\NoDiscard]
     public function average(?callable $selector = null): int|float
     {
         return $this->mean($selector, false, null);
@@ -165,6 +170,7 @@ trait AggregationOperations
      * @param callable|null $selector `fn($item)` or `fn($item, $key)`
      * @throws InvalidArgumentException for a value that is not numeric (as average())
      */
+    #[\NoDiscard]
     public function averageOrDefault(mixed $default = null, ?callable $selector = null): mixed
     {
         return $this->mean($selector, true, $default);
@@ -194,6 +200,7 @@ trait AggregationOperations
      * @throws UnderflowException when the collection is empty or holds only nulls
      * @throws InvalidArgumentException for a value that is not comparable (without a comparer)
      */
+    #[\NoDiscard]
     public function min(?callable $selector = null, ?callable $comparer = null)
     {
         return $this->extreme($selector, $comparer, 'min', -1, false, null);
@@ -212,6 +219,7 @@ trait AggregationOperations
      * @param callable|null $comparer `fn($a, $b): int` (since 2.2.0); `<=>` when null
      * @throws InvalidArgumentException for a value that is not comparable (as min())
      */
+    #[\NoDiscard]
     public function minOrDefault(mixed $default = null, ?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'min', -1, true, $default);
@@ -225,6 +233,7 @@ trait AggregationOperations
      * @throws UnderflowException when the collection is empty or holds only nulls
      * @throws InvalidArgumentException for a value that is not comparable (without a comparer)
      */
+    #[\NoDiscard]
     public function max(?callable $selector = null, ?callable $comparer = null)
     {
         return $this->extreme($selector, $comparer, 'max', 1, false, null);
@@ -242,6 +251,7 @@ trait AggregationOperations
      * @param callable|null $comparer `fn($a, $b): int` (since 2.2.0); `<=>` when null
      * @throws InvalidArgumentException for a value that is not comparable (as max())
      */
+    #[\NoDiscard]
     public function maxOrDefault(mixed $default = null, ?callable $selector = null, ?callable $comparer = null): mixed
     {
         return $this->extreme($selector, $comparer, 'max', 1, true, $default);
@@ -283,6 +293,7 @@ trait AggregationOperations
      *
      * @throws InvalidArgumentException for a value that is not numeric
      */
+    #[\NoDiscard]
     public function product(?callable $selector = null): int|float
     {
         return array_product($this->numericValues($selector, 'product'));
@@ -291,6 +302,7 @@ trait AggregationOperations
     /**
      * Count occurrences of values in the collection
      */
+    #[\NoDiscard]
     public function countValues(): array
     {
         return array_count_values($this->items);
@@ -299,6 +311,7 @@ trait AggregationOperations
     /**
      * Perform a custom aggregation operation (Aggregate in LINQ); `$func($carry, $item, $key)`
      */
+    #[\NoDiscard]
     public function aggregate($seed, callable $func)
     {
         return array_reduce(
@@ -330,6 +343,7 @@ trait AggregationOperations
      * @return self `key => accumulator`, keys in first-appearance order
      * @throws InvalidArgumentException when the selector returns a key that is not int, string or BackedEnum
      */
+    #[\NoDiscard]
     public function aggregateBy(callable $keySelector, $seed, callable $func, ?IALinqEqualityComparer $comparer = null, ?callable $seedSelector = null): IALinqCollection
     {
         // The message of an invalid key names groupBy(), as it has since 1.3.0 (RN-01, 2.2.0).
@@ -347,6 +361,7 @@ trait AggregationOperations
      * @return self `key => count`, keys in first-appearance order
      * @throws InvalidArgumentException when the selector returns a key that is not int, string or BackedEnum
      */
+    #[\NoDiscard]
     public function countBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         // The message of an invalid key names groupBy(), as it has since 1.3.0 (RN-01, 2.2.0).
@@ -365,6 +380,7 @@ trait AggregationOperations
      * @param callable|null $selector `fn($item)` or `fn($item, $key)`
      * @throws InvalidArgumentException for a value that has no text
      */
+    #[\NoDiscard]
     public function implode(string $separator = '', ?callable $selector = null): string
     {
         return ALinqContract::implode($this->items, $separator, $selector === null ? null : ALinqCallable::withKey($selector));
@@ -378,6 +394,7 @@ trait AggregationOperations
      * @return mixed The first element whose key is the largest
      * @throws UnderflowException when the collection is empty
      */
+    #[\NoDiscard]
     public function maxBy(callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'maxBy', 1, false, null);
@@ -395,6 +412,7 @@ trait AggregationOperations
      * @param callable|null $comparer `fn($keyA, $keyB): int` (since 2.2.0); `<=>` when null
      * @return mixed The first element whose key is the largest, or $default
      */
+    #[\NoDiscard]
     public function maxByOrDefault(mixed $default, callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'maxBy', 1, true, $default);
@@ -408,6 +426,7 @@ trait AggregationOperations
      * @return mixed The first element whose key is the smallest
      * @throws UnderflowException when the collection is empty
      */
+    #[\NoDiscard]
     public function minBy(callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'minBy', -1, false, null);
@@ -425,6 +444,7 @@ trait AggregationOperations
      * @param callable|null $comparer `fn($keyA, $keyB): int` (since 2.2.0); `<=>` when null
      * @return mixed The first element whose key is the smallest, or $default
      */
+    #[\NoDiscard]
     public function minByOrDefault(mixed $default, callable $keySelector, ?callable $comparer = null): mixed
     {
         return $this->extremeBy($keySelector, $comparer, 'minBy', -1, true, $default);

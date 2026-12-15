@@ -24,7 +24,7 @@ use InvalidArgumentException;
  * Since 2.4.0 groupBy() takes an IALinqEqualityComparer for the keys: the keys equal under it
  * form one group, named by the first of them seen.
  *
- * @version    2.4.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -53,6 +53,7 @@ trait GroupingOperations
      * @return IALinqCollection<array-key, IALinqCollection>
      * @throws InvalidArgumentException when the selector returns a key that is not int, string or BackedEnum
      */
+    #[\NoDiscard]
     public function groupBy(callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         $result = [];

@@ -67,7 +67,7 @@ final class ImplodeTest extends TestCase
             ] as $case => [$items, $type, $key]
         ) {
             try {
-                $from($items)->implode(',');
+                $ignored = $from($items)->implode(',');
                 $this->fail("$case must throw");
             } catch (InvalidArgumentException $e) {
                 $this->assertSame("implode() expects strings, numbers, Stringable or null, $type found at key $key", $e->getMessage(), $case);

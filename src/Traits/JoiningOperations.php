@@ -41,7 +41,7 @@ use Antevemus\ALinq\Interfaces\IALinqEqualityComparer;
  * setByKeys(); without a comparer they keep the code of 2.3.1 (the same answers, and no cost
  * added to the path that does not use a comparer).
  *
- * @version    2.4.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -65,6 +65,7 @@ trait JoiningOperations
      * @param iterable $inner The inner sequence (an array before 2.2.0)
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0); strict identity when null
      */
+    #[\NoDiscard]
     public function join(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, callable $resultSelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         if ($comparer !== null) {
@@ -101,6 +102,7 @@ trait JoiningOperations
      * @param iterable $inner The inner sequence (an array before 2.2.0)
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0); strict identity when null
      */
+    #[\NoDiscard]
     public function groupJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, callable $resultSelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         if ($comparer !== null) {
@@ -137,6 +139,7 @@ trait JoiningOperations
      * @param callable|null $resultSelector `fn($outer, $inner)`
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0); strict identity when null
      */
+    #[\NoDiscard]
     public function leftJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return new self(iterator_to_array(
@@ -159,6 +162,7 @@ trait JoiningOperations
      * @param callable|null $resultSelector `fn($outer, $inner)`
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0); strict identity when null
      */
+    #[\NoDiscard]
     public function rightJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return new self(iterator_to_array(
@@ -181,6 +185,7 @@ trait JoiningOperations
      * @param callable|null $resultSelector `fn($outer, $inner)`
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0); strict identity when null
      */
+    #[\NoDiscard]
     public function fullJoin(iterable $inner, callable $outerKeySelector, callable $innerKeySelector, ?callable $resultSelector = null, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return new self(iterator_to_array(
@@ -214,6 +219,7 @@ trait JoiningOperations
      * A sequence operation: the result is always a reindexed list and nothing is
      * overwritten. Use replace() or unionBy() for a merge by key.
      */
+    #[\NoDiscard]
     public function concat(array $second): IALinqCollection
     {
         return new self(array_merge(array_values($this->items), array_values($second)));
@@ -227,6 +233,7 @@ trait JoiningOperations
      *
      * @param IALinqEqualityComparer|null $comparer The identity of the items (since 2.4.0)
      */
+    #[\NoDiscard]
     public function intersect(array $second, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->setOperation($second, fn($item) => $item, true, $comparer);
@@ -240,6 +247,7 @@ trait JoiningOperations
      *
      * @param IALinqEqualityComparer|null $comparer The identity of the items (since 2.4.0)
      */
+    #[\NoDiscard]
     public function except(array $second, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->setOperation($second, fn($item) => $item, false, $comparer);
@@ -250,6 +258,7 @@ trait JoiningOperations
      *
      * @param callable $comparer `fn($a, $b): bool|int` (bool: true = equal; int: `<=>`, 0 = equal)
      */
+    #[\NoDiscard]
     public function intersectWith(array $second, callable $comparer): IALinqCollection
     {
         $equals = ALinqContract::equality($comparer);
@@ -270,6 +279,7 @@ trait JoiningOperations
      *
      * @param callable $comparer `fn($a, $b): bool|int` (bool: true = equal; int: `<=>`, 0 = equal)
      */
+    #[\NoDiscard]
     public function exceptWith(array $second, callable $comparer): IALinqCollection
     {
         $equals = ALinqContract::equality($comparer);
@@ -292,6 +302,7 @@ trait JoiningOperations
     /**
      * Combine collections using keys from one and values from another
      */
+    #[\NoDiscard]
     public function combine(array $values): IALinqCollection
     {
         return new self(array_combine($this->items, $values));
@@ -300,6 +311,7 @@ trait JoiningOperations
     /**
      * Replace elements in the collection with elements from another collection
      */
+    #[\NoDiscard]
     public function replace(array $replacements): IALinqCollection
     {
         return new self(array_replace($this->items, $replacements));
@@ -308,6 +320,7 @@ trait JoiningOperations
     /**
      * Replace elements in the collection recursively with elements from another collection
      */
+    #[\NoDiscard]
     public function replaceRecursive(array $replacements): IALinqCollection
     {
         return new self(array_replace_recursive($this->items, $replacements));
@@ -325,6 +338,7 @@ trait JoiningOperations
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      * @return self A collection containing elements from the first sequence not in the second
      */
+    #[\NoDiscard]
     public function exceptBy(array $second, callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->setOperation($second, $keySelector, false, $comparer);
@@ -342,6 +356,7 @@ trait JoiningOperations
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      * @return self A collection containing shared elements based on the key selector
      */
+    #[\NoDiscard]
     public function intersectBy(array $second, callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->setOperation($second, $keySelector, true, $comparer);
@@ -362,6 +377,7 @@ trait JoiningOperations
      * @param callable $keySelector `fn($item)` or `fn($item, $key)`
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      */
+    #[\NoDiscard]
     public function exceptByKeys(iterable $keys, callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->keyedSetOperation($keys, $keySelector, false, $comparer);
@@ -376,6 +392,7 @@ trait JoiningOperations
      * @param callable $keySelector `fn($item)` or `fn($item, $key)`
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      */
+    #[\NoDiscard]
     public function intersectByKeys(iterable $keys, callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         return $this->keyedSetOperation($keys, $keySelector, true, $comparer);
@@ -432,6 +449,7 @@ trait JoiningOperations
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      * @return self A collection containing unique elements from both sequences
      */
+    #[\NoDiscard]
     public function unionBy(array $second, callable $keySelector, ?IALinqEqualityComparer $comparer = null): IALinqCollection
     {
         $keySelector = ALinqCallable::withKey($keySelector);

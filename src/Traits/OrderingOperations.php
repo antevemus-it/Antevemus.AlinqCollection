@@ -27,7 +27,7 @@ use LogicException;
  * Since 2.2.0 (forward 047) orderBy()/orderByDescending() accept the same comparer over the
  * keys as thenBy()/thenByDescending().
  *
- * @version    2.2.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -44,6 +44,7 @@ trait OrderingOperations
      * @param callable|null $comparer `fn($keyA, $keyB): int` in the `<=>` convention (since 2.2.0,
      *                                e.g. `StringComparer::culture('pt_BR')`); `<=>` when null
      */
+    #[\NoDiscard]
     public function orderBy(callable $keySelector, ?callable $comparer = null): IALinqCollection
     {
         return self::ordered($this->items, [self::orderingCriterion($this->items, $keySelector, 1, $comparer)]);
@@ -56,6 +57,7 @@ trait OrderingOperations
      * @param callable $keySelector `fn($item)` or `fn($item, $key)`
      * @param callable|null $comparer `fn($keyA, $keyB): int` in the `<=>` convention (since 2.2.0); `<=>` when null
      */
+    #[\NoDiscard]
     public function orderByDescending(callable $keySelector, ?callable $comparer = null): IALinqCollection
     {
         return self::ordered($this->items, [self::orderingCriterion($this->items, $keySelector, -1, $comparer)]);
@@ -69,6 +71,7 @@ trait OrderingOperations
      * @param callable|null $comparer `fn($keyA, $keyB): int` in the `<=>` convention; `<=>` when null
      * @throws LogicException when the collection does not come straight from orderBy*()/thenBy*()
      */
+    #[\NoDiscard]
     public function thenBy(callable $keySelector, ?callable $comparer = null): IALinqCollection
     {
         return $this->appendOrdering('thenBy', $keySelector, $comparer, 1);
@@ -81,6 +84,7 @@ trait OrderingOperations
      * @param callable|null $comparer `fn($keyA, $keyB): int` in the `<=>` convention; `<=>` when null
      * @throws LogicException when the collection does not come straight from orderBy*()/thenBy*()
      */
+    #[\NoDiscard]
     public function thenByDescending(callable $keySelector, ?callable $comparer = null): IALinqCollection
     {
         return $this->appendOrdering('thenByDescending', $keySelector, $comparer, -1);
@@ -141,6 +145,7 @@ trait OrderingOperations
     /**
      * Sort by natural order (similar to human sorting)
      */
+    #[\NoDiscard]
     public function orderByNatural(bool $caseSensitive = true): IALinqCollection
     {
         $items = $this->items;
@@ -155,6 +160,7 @@ trait OrderingOperations
     /**
      * Sort using a custom comparison function `fn($a, $b): int`
      */
+    #[\NoDiscard]
     public function orderByCustom(callable $comparer): IALinqCollection
     {
         $items = $this->items;
@@ -165,6 +171,7 @@ trait OrderingOperations
     /**
      * Sort by key
      */
+    #[\NoDiscard]
     public function orderByKey(bool $descending = false): IALinqCollection
     {
         $items = $this->items;
@@ -179,6 +186,7 @@ trait OrderingOperations
     /**
      * Reverse the order of elements (Reverse in LINQ)
      */
+    #[\NoDiscard]
     public function reverse(): IALinqCollection
     {
         return new self(ALinqContract::shapeLike($this->items, array_reverse($this->items, true)));

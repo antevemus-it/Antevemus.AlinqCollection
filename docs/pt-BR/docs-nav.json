@@ -74,6 +74,10 @@
           "path": "api/property-access"
         },
         {
+          "text": "PHP 8.5 e 8.6: pipe, aplicação parcial, #[\\NoDiscard]",
+          "path": "api/php-8-5-and-8-6"
+        },
+        {
           "text": "Streaming e big data",
           "path": "api/lazy-streaming"
         },

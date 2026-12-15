@@ -3,10 +3,9 @@ name: Quality
 # Since 2.2.0 (forward 047): mutation testing with Infection, scoped to the code added or changed
 # since v2.1.0 (--git-diff-lines against the tag; the scope and the measured score are recorded in
 # infection.json5). No minimum score is imposed yet: the run reports the MSI.
+# Run by hand before each release, never on a schedule (since 2.5.0): the code does not change
+# between releases, and every release runs it.
 on:
-  schedule:
-    # Mondays, 06:41 UTC.
-    - cron: '41 6 * * 1'
   workflow_dispatch:
 
 permissions:

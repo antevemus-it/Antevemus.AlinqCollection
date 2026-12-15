@@ -256,7 +256,7 @@ final class FromHttpPagesTest extends TestCase
         );
 
         try {
-            $lazy->toArray();
+            $ignored = $lazy->toArray();
             $this->fail('A refused connection must throw.');
         } catch (HttpPageException $e) {
             $this->assertTrue($e->isTransportError());
@@ -273,7 +273,7 @@ final class FromHttpPagesTest extends TestCase
 
         $start = hrtime(true);
         try {
-            self::cursorSource(['run' => $run, 'delay' => 1500, 'q' => 'hidden'], new HttpPageOptions(timeout: 0.3))->toArray();
+            $ignored = self::cursorSource(['run' => $run, 'delay' => 1500, 'q' => 'hidden'], new HttpPageOptions(timeout: 0.3))->toArray();
             $this->fail('A page slower than the timeout must throw.');
         } catch (HttpPageException $e) {
             $this->assertTrue($e->isTimeout());
@@ -300,7 +300,7 @@ final class FromHttpPagesTest extends TestCase
         );
         $this->expectException(HttpPageException::class);
         $this->expectExceptionMessage('timed out after 0.1 s');
-        $lazy->toArray();
+        $ignored = $lazy->toArray();
     }
 
     public function testTheTimeoutCoversAHandshakeThatNeverEnds(): void
@@ -312,7 +312,7 @@ final class FromHttpPagesTest extends TestCase
 
         try {
             $start = hrtime(true);
-            ALinqLazyCollection::fromHttpPages(
+            $ignored = ALinqLazyCollection::fromHttpPages(
                 fn() => HttpPageRequest::get('https://' . $address . '/items?token=x'),
                 fn() => [[], null],
                 new HttpPageOptions(timeout: 0.2)
@@ -354,7 +354,7 @@ final class FromHttpPagesTest extends TestCase
             );
 
             try {
-                $lazy->toArray();
+                $ignored = $lazy->toArray();
                 $this->fail('A self-signed certificate must be refused.');
             } catch (HttpPageException $e) {
                 $this->assertTrue($e->isTransportError());
@@ -372,7 +372,7 @@ final class FromHttpPagesTest extends TestCase
         $query = ['run' => self::newRun(), 'pages' => 1, 'per' => 2, 'token' => 'redirect-secret'];
 
         try {
-            self::cursorSource($query, null, '/redirect')->toArray();
+            $ignored = self::cursorSource($query, null, '/redirect')->toArray();
             $this->fail('A 302 is not 2xx.');
         } catch (HttpPageException $e) {
             $this->assertSame(302, $e->getStatusCode());
@@ -501,7 +501,7 @@ final class FromHttpPagesTest extends TestCase
         $url = self::server()->url('/cursor', ['run' => self::newRun(), 'pages' => 1]);
 
         try {
-            ALinqLazyCollection::fromHttpPages(fn() => $url, fn() => [[], null])->toArray();
+            $ignored = ALinqLazyCollection::fromHttpPages(fn() => $url, fn() => [[], null])->toArray();
             $this->fail('A string is not a request.');
         } catch (UnexpectedValueException $e) {
             $this->assertSame('fromHttpPages(): $requestFor must return an HttpPageRequest or null, string given for page index 0.', $e->getMessage());
@@ -509,7 +509,7 @@ final class FromHttpPagesTest extends TestCase
 
         foreach ([['a'], [1, null], 'items', [[1], null, 'extra'], ['items' => [], 'next' => null]] as $answer) {
             try {
-                ALinqLazyCollection::fromHttpPages(fn() => HttpPageRequest::get($url), fn() => $answer)->toArray();
+                $ignored = ALinqLazyCollection::fromHttpPages(fn() => HttpPageRequest::get($url), fn() => $answer)->toArray();
                 $this->fail('Wrong parser answer accepted: ' . json_encode($answer));
             } catch (UnexpectedValueException $e) {
                 $this->assertStringStartsWith('fromHttpPages(): $parsePage must return [iterable $items, mixed $nextCursor]', $e->getMessage());

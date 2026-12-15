@@ -177,7 +177,7 @@ class GroupingOperationsTest extends TestCase
         ];
         foreach ($cases as $type => $selector) {
             try {
-                $collection->groupBy($selector);
+                $ignored = $collection->groupBy($selector);
                 $this->fail("groupBy() with a $type key must throw");
             } catch (\InvalidArgumentException $e) {
                 $this->assertSame(
@@ -193,7 +193,7 @@ class GroupingOperationsTest extends TestCase
 
         // countBy() and aggregateBy() go through the same validation
         $this->expectException(\InvalidArgumentException::class);
-        $collection->countBy(fn($item) => $item['active']);
+        $ignored = $collection->countBy(fn($item) => $item['active']);
     }
 
     /**
@@ -358,7 +358,7 @@ class GroupingOperationsTest extends TestCase
         $this->assertCount(2, $result['uncategorized']);
 
         $this->expectException(\InvalidArgumentException::class);
-        $collection->groupBy(fn($item) => $item['category']);
+        $ignored = $collection->groupBy(fn($item) => $item['category']);
     }
 
 

@@ -71,7 +71,7 @@ final class KeyedSetAndJoinTest extends TestCase
             $seen[] = $d;
             return $d['id'];
         };
-        $from([['id' => 1], ['id' => 2]])->exceptByKeys([2, 9], $selector)->toArray();
+        $ignored = $from([['id' => 1], ['id' => 2]])->exceptByKeys([2, 9], $selector)->toArray();
         $this->assertSame([['id' => 1], ['id' => 2]], $seen);
     }
 

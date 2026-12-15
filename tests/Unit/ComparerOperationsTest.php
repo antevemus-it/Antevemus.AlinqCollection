@@ -101,7 +101,7 @@ final class ComparerOperationsTest extends TestCase
 
         $this->expectException(UnderflowException::class);
         $this->expectExceptionMessage('Cannot compute min() of an empty collection (null values are skipped).');
-        $from([null])->min(null, $ordinal);
+        $ignored = $from([null])->min(null, $ordinal);
     }
 
     #[DataProvider('sides')]
@@ -113,7 +113,7 @@ final class ComparerOperationsTest extends TestCase
         $this->assertSame([1], $from([[1], [1, 2, 3], [1, 2]])->min(null, $byCount));
 
         try {
-            $from([[1], [2]])->max();
+            $ignored = $from([[1], [2]])->max();
             $this->fail('max() of arrays without a comparer must throw');
         } catch (InvalidArgumentException $e) {
             $this->assertSame('max() expects comparable values (scalars or DateTimeInterface), array found at key 0', $e->getMessage());
@@ -122,7 +122,7 @@ final class ComparerOperationsTest extends TestCase
         // and the comparer itself may refuse
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringComparer expects strings or null, int given');
-        $from(['a', 1])->max(null, StringComparer::ordinal());
+        $ignored = $from(['a', 1])->max(null, StringComparer::ordinal());
     }
 
     #[DataProvider('sides')]

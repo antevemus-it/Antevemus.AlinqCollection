@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-15
+
+A MINOR release for PHP 8.5 and 8.6: the CI runs the three versions, every operator that returns a value carries `#[\NoDiscard]`, a closure built by partial application with `...` no longer receives the key, and a page shows the pipe operator and partial application with a collection. No signature changes; on PHP 8.4 nothing changes at all.
+
+### Added
+
+- **`#[\NoDiscard]` on every public method of both collections that returns a value**: the query operators (`where()`, `select()`, `orderBy()` and the others), the terminal operations (`toArray()`, `count()`, `sum()`, `first()` and the others) and the static factories (`from()`, `range()`, `fromHttpPages()` and the others). PHP 8.5 and later warn when the result is thrown away, which catches `$orders->where(...);` followed by a read of `$orders`, the classic mistake with a collection that returns a new one. The methods called for their side effect, or by the language, do not carry it: `each()`, `eachRecursive()`, `tap()`, `current()`, `key()`, `next()`, `prev()`, `reset()`, `end()`, `getIterator()` and `jsonSerialize()`. On PHP 8.4 the attribute is inert (it is only read by reflection). `tests/Unit/NoDiscardTest.php` fails when a new public method that returns a value comes without it.
+- **The page "PHP 8.5 and 8.6"** (`docs/<language>/api/php-8-5-and-8-6.md`, in the navigation of both languages): the pipe operator `|>` with a collection (tested block `11-pipe`, run from PHP 8.5), partial application and the key (tested block `11-partial`, run from PHP 8.6), and `#[\NoDiscard]`.
+- **The CI runs PHP 8.4, 8.5 and 8.6**, each with and without `ext-intl` (six legs).
+
+### Changed
+
+- **On PHP 8.5 and later, a discarded result of an operator raises a warning (`E_WARNING`).** It comes when the method is called, before it runs, also when the method then throws. Code whose error handler turns warnings into exceptions (PHPUnit with `failOnWarning`, most frameworks) gets an exception where it used to discard a result: assign it, or cast it with `(void)` on PHP 8.5 and later. The suite of this library had 91 such discarded calls in tests that expect an exception, and its runner of the documentation blocks one more; they now keep the result.
+- **The Quality workflow (Infection) no longer runs on a schedule**: by hand before each release (`workflow_dispatch` only). The code does not change between releases, and every release runs it.
+- `@version 2.5.0` on the 10 files of `src/` touched: `ALinqCollection`, `ALinqLazyCollection`, `Helpers/ALinqCallable` and the traits `AggregationOperations`, `FilteringOperations`, `GroupingOperations`, `JoiningOperations`, `OrderingOperations`, `SelectionOperations`, `UtilityOperations`.
+
+### Fixed
+
+- **A closure built by partial application with `...` (PHP 8.6) received the key of the item.** `select(trim(?, ...))` over `['a' => ' x ']` answered `['a' => ' x ']`: the `...` brought back `trim()`'s optional `$characters`, the key `'a'` went into it, and the spaces stayed, in silence; `select(intval(?, ...))` over `['a' => '12']` threw `TypeError` (`$base` got `'a'`). Such a closure is not internal to reflection, so its declared parameters were counted. It is now read like the internal function it wraps, by its required parameters: `trim(?, ...)` answers `['a' => 'x']`, as `trim(...)` does, and `$fn(?, ?)` (two required) still gets the key. Reflection has no method for a partial application; the closure is recognized by its name, `{closure:pfa:<file>:<line>}`. Before → after, on PHP 8.6 only: `trim(?, ...)` and the like with `...` over an optional second parameter, `' x '` → `'x'`.
+
+### Documentation
+
+- **`docs/<language>/api/contract.md`** (§11): the Callbacks row says what "two parameters" means for your own closures, for an internal function and for a partial application.
+- **`docs/<language>/quality/tests.md`**: the report of PHP 8.6.0 (844 tests, 4705 assertions without `ext-intl`, 4846 with it), the skips by version, and the mutation run of the lines of 2.5.0 (84 mutants, none escaped).
+
 ## [2.4.0] - 2026-10-21
 
 A MINOR release: an equality comparer in grouping, set operations and joins (the first key seen names a group), `join()` and `groupJoin()` on the lazy collection, a seed per group in `aggregateBy()`, and `ALinqLazyCollection::fromHttpPagesByIndex()`, several pages in flight for APIs addressed by page index. Additive: without the new parameters every answer of 2.3.1 is unchanged; classes that implement the interfaces on their own must add the parameters and the methods.

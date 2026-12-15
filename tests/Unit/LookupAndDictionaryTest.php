@@ -109,7 +109,7 @@ final class LookupAndDictionaryTest extends TestCase
         // null (and bool, float, array, object) throws, unlike .NET: a lookup answers as groupBy()
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('toLookup() expects the key selector to return an int, a string or a BackedEnum, null returned for item at key 0');
-        $from([1])->toLookup(fn() => null);
+        $ignored = $from([1])->toLookup(fn() => null);
     }
 
     public function testALookupIsImmutable(): void
@@ -193,7 +193,7 @@ final class LookupAndDictionaryTest extends TestCase
     {
         foreach (DuplicateKeyPolicy::cases() as $policy) {
             try {
-                $from([['k' => 'a'], ['k' => 'a'], ['k' => 1.5]])->toDictionary(fn($r) => $r['k'], null, $policy);
+                $ignored = $from([['k' => 'a'], ['k' => 'a'], ['k' => 1.5]])->toDictionary(fn($r) => $r['k'], null, $policy);
                 $this->fail($policy->name . ': an invalid key must throw');
             } catch (InvalidArgumentException $e) {
                 $this->assertSame(
@@ -213,7 +213,7 @@ final class LookupAndDictionaryTest extends TestCase
         $rows = [['k' => 1, 'v' => 'int'], ['k' => '1', 'v' => 'string']];
         $this->assertSame([1 => 'string'], $from($rows)->toDictionary(fn($r) => $r['k'], fn($r) => $r['v'], DuplicateKeyPolicy::KeepLast));
         $this->expectExceptionMessage("toDictionary() key '1' produced twice (second time for item at key 1)");
-        $from($rows)->toDictionary(fn($r) => $r['k']);
+        $ignored = $from($rows)->toDictionary(fn($r) => $r['k']);
     }
 
     public function testThePolicyIsAnEnumNotAString(): void
@@ -221,7 +221,7 @@ final class LookupAndDictionaryTest extends TestCase
         $this->assertSame(['throw', 'first', 'last'], array_map(fn($c) => $c->value, DuplicateKeyPolicy::cases()));
         $this->expectException(TypeError::class);
         $collection = ALinqCollection::from([1]);
-        $collection->toDictionary(fn($v) => $v, null, ...['onDuplicate' => 'last']);
+        $ignored = $collection->toDictionary(fn($v) => $v, null, ...['onDuplicate' => 'last']);
     }
 
     public function testBothInterfacesDeclareTheNewSignatures(): void

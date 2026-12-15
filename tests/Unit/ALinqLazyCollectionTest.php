@@ -404,7 +404,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $this->assertSame(10, $lazy->firstOrDefault('DEFAULT'));
 
         $this->expectException(UnderflowException::class);
-        ALinqLazyCollection::empty()->first();
+        $ignored = ALinqLazyCollection::empty()->first();
     }
 
     public function testLastAndLastOrDefault(): void
@@ -426,7 +426,7 @@ final class ALinqLazyCollectionTest extends TestCase
 
         $multiple = ALinqLazyCollection::from([1, 2, 3]);
         $this->expectException(OverflowException::class);
-        $multiple->singleOrDefault();
+        $ignored = $multiple->singleOrDefault();
     }
 
     public function testAnyAndAll(): void
@@ -560,8 +560,8 @@ final class ALinqLazyCollectionTest extends TestCase
         // consumed and the next pass continues from there, so the upstream runs ONCE. The
         // 1.1.1 fix discarded the partial buffer and re-ran the upstream (2 invocations).
         $this->assertSame(1, $invocations);
-        $lazy->toArray();
-        $lazy->count();
+        $ignored = $lazy->toArray();
+        $ignored = $lazy->count();
         $this->assertSame(1, $invocations, 'upstream re-executed after the cache was complete');
     }
 
@@ -851,7 +851,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $this->assertSame(0, ALinqLazyCollection::from([null, null])->sum());
         foreach (['average', 'min', 'max'] as $operation) {
             try {
-                ALinqLazyCollection::from([null, null])->$operation();
+                $ignored = ALinqLazyCollection::from([null, null])->$operation();
                 $this->fail("$operation() over nulls did not throw");
             } catch (UnderflowException $e) {
                 $this->assertStringContainsString($operation, $e->getMessage());
@@ -864,7 +864,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $this->assertSame(2.5, ALinqLazyCollection::from(['2.5'])->average());
         foreach ([['a'], [[1]], [new \stdClass()]] as $items) {
             try {
-                ALinqLazyCollection::from($items)->sum();
+                $ignored = ALinqLazyCollection::from($items)->sum();
                 $this->fail('sum() over ' . get_debug_type($items[0]) . ' did not throw');
             } catch (\InvalidArgumentException $e) {
                 $this->assertStringContainsString('sum() expects numeric values', $e->getMessage());
@@ -876,20 +876,20 @@ final class ALinqLazyCollectionTest extends TestCase
         $dates = [new \DateTimeImmutable('2026-01-02'), new \DateTimeImmutable('2026-01-01')];
         $this->assertSame('2026-01-01', ALinqLazyCollection::from($dates)->min()->format('Y-m-d'));
         $this->expectException(\InvalidArgumentException::class);
-        ALinqLazyCollection::from([[1], [2]])->max();
+        $ignored = ALinqLazyCollection::from([[1], [2]])->max();
     }
 
     public function testFirstAndLastThrowWhenNoElementMatches(): void
     {
         $numbers = ALinqLazyCollection::from([1, 2]);
         try {
-            $numbers->first(fn($v) => $v > 5);
+            $ignored = $numbers->first(fn($v) => $v > 5);
             $this->fail('first() with no match did not throw');
         } catch (UnderflowException $e) {
             $this->assertStringContainsString('no element matches', $e->getMessage());
         }
         try {
-            $numbers->last(fn($v) => $v > 5);
+            $ignored = $numbers->last(fn($v) => $v > 5);
             $this->fail('last() with no match did not throw');
         } catch (UnderflowException $e) {
             $this->assertStringContainsString('no element matches', $e->getMessage());
@@ -897,7 +897,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $this->assertSame('d', $numbers->firstOrDefault('d', fn($v) => $v > 5));
         $this->assertSame('d', $numbers->lastOrDefault('d', fn($v) => $v > 5));
         $this->expectException(UnderflowException::class);
-        ALinqLazyCollection::empty()->last();
+        $ignored = ALinqLazyCollection::empty()->last();
     }
 
     public function testSelectManyNonIterableThrows(): void
@@ -908,7 +908,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $this->assertSame([1, 2], ALinqLazyCollection::from([1, 2])->selectMany(fn($v) => yield $v)->toArray());
 
         try {
-            ALinqLazyCollection::from([1])->selectMany(fn($v) => $v)->toArray();
+            $ignored = ALinqLazyCollection::from([1])->selectMany(fn($v) => $v)->toArray();
             $this->fail('selectMany() with a scalar did not throw');
         } catch (\UnexpectedValueException $e) {
             $this->assertStringContainsString('int returned for key 0', $e->getMessage());
@@ -958,7 +958,7 @@ final class ALinqLazyCollectionTest extends TestCase
         // A string callable cannot be iterated: refused with a clear message.
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Closure factory');
-        ALinqLazyCollection::from('strlen');
+        $ignored = ALinqLazyCollection::from('strlen');
     }
 
     /**
@@ -996,7 +996,7 @@ final class ALinqLazyCollectionTest extends TestCase
     public function testFromFileAndFromCsvFailLoudlyAndKeepIrregularRows(): void
     {
         try {
-            ALinqLazyCollection::fromFile('/nonexistent/alinq.txt', 0);
+            $ignored = ALinqLazyCollection::fromFile('/nonexistent/alinq.txt', 0);
             $this->fail('fromFile() must reject a non-positive buffer size');
         } catch (\InvalidArgumentException $e) {
             $this->assertSame('Buffer size must be greater than zero.', $e->getMessage());
@@ -1004,7 +1004,7 @@ final class ALinqLazyCollectionTest extends TestCase
 
         $missing = ALinqLazyCollection::fromFile('/nonexistent/alinq.txt');
         try {
-            $missing->toArray();
+            $ignored = $missing->toArray();
             $this->fail('fromFile() must fail on the first traversal of a missing file');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('Unable to open file for streaming', $e->getMessage());
@@ -1012,7 +1012,7 @@ final class ALinqLazyCollectionTest extends TestCase
 
         $missingCsv = ALinqLazyCollection::fromCsv('/nonexistent/alinq.csv');
         try {
-            $missingCsv->toArray();
+            $ignored = $missingCsv->toArray();
             $this->fail('fromCsv() must fail on the first traversal of a missing file');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('Unable to open CSV file for streaming', $e->getMessage());
@@ -1022,7 +1022,7 @@ final class ALinqLazyCollectionTest extends TestCase
         file_put_contents($csv, "a,b\n1,2\n3\n");
         try {
             try {
-                ALinqLazyCollection::fromCsv($csv)->toArray();
+                $ignored = ALinqLazyCollection::fromCsv($csv)->toArray();
                 $this->fail('fromCsv() must throw on a row whose width differs from the header');
             } catch (\RuntimeException $e) {
                 $this->assertSame('CSV row 2 has 1 fields, header has 2', $e->getMessage());
@@ -1070,7 +1070,7 @@ final class ALinqLazyCollectionTest extends TestCase
             $this->assertSame($permissive, ALinqCollection::fromCsv($csv, strict: false)->toArray());
 
             try {
-                ALinqCollection::fromCsv($csv)->toArray();
+                $ignored = ALinqCollection::fromCsv($csv)->toArray();
                 $this->fail('the eager facade must forward the strict default');
             } catch (\RuntimeException $e) {
                 $this->assertSame('CSV row 3 has 1 fields, header has 2', $e->getMessage());
@@ -1219,7 +1219,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $b = ALinqLazyCollection::fromCursor($stmt);
         $this->assertSame([['id' => 1], ['id' => 2], ['id' => 3]], $a->toArray());
         try {
-            $b->toArray();
+            $ignored = $b->toArray();
             $this->fail('a second collection over the same PDOStatement must throw');
         } catch (\RuntimeException $e) {
             $this->assertSame($message, $e->getMessage());
@@ -1236,7 +1236,7 @@ final class ALinqLazyCollectionTest extends TestCase
             ] as $factory => $second
         ) {
             try {
-                $second->first();
+                $ignored = $second->first();
                 $this->fail($factory . '() over a bound PDOStatement must throw');
             } catch (\RuntimeException $e) {
                 $this->assertSame($message, $e->getMessage(), $factory);
@@ -1248,7 +1248,7 @@ final class ALinqLazyCollectionTest extends TestCase
         $stmt = $pdo->query('SELECT id FROM t ORDER BY id');
         $viaFrom = ALinqLazyCollection::from($stmt);
         try {
-            ALinqLazyCollection::fromCursor($stmt)->toArray();
+            $ignored = ALinqLazyCollection::fromCursor($stmt)->toArray();
             $this->fail('fromCursor() over a statement bound by from() must throw');
         } catch (\RuntimeException $e) {
             $this->assertSame($message, $e->getMessage());
@@ -1318,7 +1318,7 @@ final class ALinqLazyCollectionTest extends TestCase
         });
 
         try {
-            $source->single(fn($v) => $v > 1);
+            $ignored = $source->single(fn($v) => $v > 1);
             $this->fail('expected OverflowException');
         } catch (OverflowException $e) {
             $this->assertSame('Sequence contains more than one matching element.', $e->getMessage());
@@ -1327,7 +1327,7 @@ final class ALinqLazyCollectionTest extends TestCase
 
         $this->expectException(UnderflowException::class);
         $this->expectExceptionMessage('Sequence contains no elements.');
-        ALinqLazyCollection::empty()->single();
+        $ignored = ALinqLazyCollection::empty()->single();
     }
 
     public function testLeftJoinStreamsTheOuterSide(): void
@@ -1367,7 +1367,7 @@ final class ALinqLazyCollectionTest extends TestCase
 
         foreach (['remember()' => $ordered->remember(), 'where()' => $ordered->where(fn() => true), 'source' => ALinqLazyCollection::from([1])] as $case => $stage) {
             try {
-                $stage->thenBy(fn($r) => $r);
+                $ignored = $stage->thenBy(fn($r) => $r);
                 $this->fail("$case: expected LogicException");
             } catch (\LogicException $e) {
                 $this->assertSame('thenBy() requires a preceding orderBy().', $e->getMessage(), $case);

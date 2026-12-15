@@ -530,7 +530,7 @@ class OrderingOperationsTest extends TestCase
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('thenByDescending() requires a preceding orderBy().');
-        $collection->thenByDescending(fn($e) => $e['name']);
+        $ignored = $collection->thenByDescending(fn($e) => $e['name']);
     }
 
     public function testThenByLeavesThePrecedingOrderingUntouched(): void
@@ -564,7 +564,7 @@ class OrderingOperationsTest extends TestCase
     public function testEveryKeySelectorRunsOncePerItem(): void
     {
         $calls = ['first' => 0, 'second' => 0, 'third' => 0];
-        ALinqCollection::from(self::staff())
+        $ignored = ALinqCollection::from(self::staff())
             ->orderBy(function ($e) use (&$calls) { $calls['first']++; return $e['dept']; })
             ->thenBy(function ($e) use (&$calls) { $calls['second']++; return $e['salary']; })
             ->thenBy(function ($e) use (&$calls) { $calls['third']++; return $e['name']; });

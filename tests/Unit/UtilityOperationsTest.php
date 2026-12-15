@@ -215,7 +215,7 @@ class UtilityOperationsTest extends TestCase
         $this->expectException(\UnderflowException::class);
         $this->expectExceptionMessage('Cannot take random() of an empty collection.');
 
-        ALinqCollection::empty()->random();
+        $ignored = ALinqCollection::empty()->random();
     }
 
     /**
@@ -341,7 +341,7 @@ class UtilityOperationsTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('random() expects num to be at least 1, 0 given');
-        ALinqCollection::from([1, 2, 3])->random(0);
+        $ignored = ALinqCollection::from([1, 2, 3])->random(0);
     }
 
     // ===== CREATE PREDICATE TESTS =====
@@ -454,7 +454,7 @@ class UtilityOperationsTest extends TestCase
         $this->expectExceptionMessage("Unknown operator: invalid");
 
         $collection = ALinqCollection::from([1, 2, 3]);
-        $collection->createPredicate('invalid', 5);
+        $ignored = $collection->createPredicate('invalid', 5);
     }
 
     /**
@@ -673,7 +673,7 @@ class UtilityOperationsTest extends TestCase
     public function testCreatePredicateUnknownOperatorMessageListsTheSupportedOnes(): void
     {
         try {
-            ALinqCollection::from([1])->createPredicate('like', '%x%');
+            $ignored = ALinqCollection::from([1])->createPredicate('like', '%x%');
             $this->fail('Expected InvalidArgumentException');
         } catch (\InvalidArgumentException $e) {
             $this->assertStringStartsWith('Unknown operator: like', $e->getMessage());

@@ -96,7 +96,7 @@ final class LazyShapeDeclarationTest extends TestCase
         foreach ([true, false] as $isList) {
             $value = $source();
             try {
-                ALinqLazyCollection::from($value, $isList);
+                $ignored = ALinqLazyCollection::from($value, $isList);
                 $this->fail('accepted');
             } catch (InvalidArgumentException $e) {
                 $this->assertSame(sprintf('ALinqLazyCollection::from() accepts $isList only with a Closure factory, %s given: the shape of an iterable is known or inferred from the iterable itself', get_debug_type($value)), $e->getMessage());

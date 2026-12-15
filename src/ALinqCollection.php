@@ -29,7 +29,7 @@ use Traversable;
  * carries its pending ordering, so thenBy*() can refine it. Since 2.2.0 fromCsv() accepts
  * `separator: null` (detection, see ALinqLazyCollection::fromCsv()).
  *
- * @version    2.2.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq
  * @author     Heliton Junior
@@ -78,6 +78,7 @@ final class ALinqCollection implements IALinqCollection
      *
      * @param callable|null $predicate `fn($item)` or `fn($item, $key)`
      */
+    #[\NoDiscard]
     public function count(?callable $predicate = null): int
     {
         if ($predicate === null) {
@@ -106,6 +107,7 @@ final class ALinqCollection implements IALinqCollection
     /**
      * Create a new collection from an array
      */
+    #[\NoDiscard]
     public static function from(array $items): self
     {
         return new self($items);
@@ -114,6 +116,7 @@ final class ALinqCollection implements IALinqCollection
     /**
      * Create a collection from a range of numbers
      */
+    #[\NoDiscard]
     public static function range(int $start, int $end, int $step = 1): self
     {
         return new self(range($start, $end, $step));
@@ -122,6 +125,7 @@ final class ALinqCollection implements IALinqCollection
     /**
      * Get all items as array (ToArray in LINQ)
      */
+    #[\NoDiscard]
     public function toArray(): array
     {
         return $this->items;
@@ -132,6 +136,7 @@ final class ALinqCollection implements IALinqCollection
      *
      * @return self A new empty collection
      */
+    #[\NoDiscard]
     public static function empty(): self
     {
         return new self([]);
@@ -144,6 +149,7 @@ final class ALinqCollection implements IALinqCollection
      * @param int $count The number of times to repeat the element
      * @return self A new collection with the repeated element
      */
+    #[\NoDiscard]
     public static function repeat($element, int $count): self
     {
         if ($count < 0) {
@@ -158,6 +164,7 @@ final class ALinqCollection implements IALinqCollection
      *
      * @return ALinqLazyCollection
      */
+    #[\NoDiscard]
     public function lazy(): ALinqLazyCollection
     {
         return ALinqLazyCollection::from($this->items);
@@ -171,6 +178,7 @@ final class ALinqCollection implements IALinqCollection
      * @param callable|null $lineParser Optional parser fn($line, $index): mixed.
      * @return ALinqLazyCollection
      */
+    #[\NoDiscard]
     public static function fromFile(string $filePath, int $bufferSize = 4096, ?callable $lineParser = null): ALinqLazyCollection
     {
         return ALinqLazyCollection::fromFile($filePath, $bufferSize, $lineParser);
@@ -188,6 +196,7 @@ final class ALinqCollection implements IALinqCollection
      *                     when read (true); false hands it over as a list (1.3.1 behaviour)
      * @return ALinqLazyCollection
      */
+    #[\NoDiscard]
     public static function fromCsv(
         string $filePath,
         ?string $separator = ',',
@@ -206,6 +215,7 @@ final class ALinqCollection implements IALinqCollection
      * @param callable|null $rowMapper
      * @return ALinqLazyCollection
      */
+    #[\NoDiscard]
     public static function fromCursor(\PDOStatement $statement, ?callable $rowMapper = null): ALinqLazyCollection
     {
         return ALinqLazyCollection::fromCursor($statement, $rowMapper);

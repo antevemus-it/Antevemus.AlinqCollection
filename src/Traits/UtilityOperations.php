@@ -22,7 +22,7 @@ use InvalidArgumentException;
  * rejects a count below 1 (RN-02, RN-13). extract(), deprecated in 1.3.0 because a method
  * cannot export into its caller's scope (RN-26), was removed in 2.0.0.
  *
- * @version    2.0.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -34,6 +34,7 @@ trait UtilityOperations
     /**
      * Check if the collection is a list (sequential integer keys starting from 0)
      */
+    #[\NoDiscard]
     public function isList(): bool
     {
         return array_is_list($this->items);
@@ -79,6 +80,7 @@ trait UtilityOperations
      * @throws InvalidArgumentException when $num is below 1
      * @throws \UnderflowException when $num is 1 and the collection is empty
      */
+    #[\NoDiscard]
     public function random(int $num = 1)
     {
         ALinqContract::requireAtLeast($num, 1, 'num', 'random');
@@ -115,6 +117,7 @@ trait UtilityOperations
      * @param mixed $value Comparison value (ignored for isNull/isNotNull)
      * @throws \InvalidArgumentException for an unknown operator
      */
+    #[\NoDiscard]
     public function createPredicate(string $operator, mixed $value = null): Closure
     {
         return ALinqQueryBuilder::operatorPredicate($operator, $value);
@@ -124,6 +127,7 @@ trait UtilityOperations
      * Create a property selector closure (the shared accessor, `PropertyAccess::accessor()` of
      * antevemus/adeep-property-access since 2.0.0; dot notation allowed)
      */
+    #[\NoDiscard]
     public function createPropertySelector(string $property): Closure
     {
         return PropertyAccess::accessor($property);

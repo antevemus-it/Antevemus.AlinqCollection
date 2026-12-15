@@ -56,13 +56,15 @@ final class DocumentationTreeTest extends TestCase
                                                 // index (2.4.0), remember(), ordering and outer joins (1.4.0),
                                                 // 10-grouping (2.2.0), 10-joins (2.4.0), irregular input (1.3.2),
                                                 // 10-csv (2.2.0)
+        'api/php-8-5-and-8-6' => 3,             // 2.5.0: 11-pipe, 11-partial, and the warning of #[\NoDiscard]
     ];
 
     /**
      * The 29 blocks of the 2.2.0 README and the 4 of 2.4.0 (3-comparer, 6-comparer, the pages by index of
-     * fromHttpPagesByIndex(), 10-joins); §11 (api/contract) has none.
+     * fromHttpPagesByIndex(), 10-joins), and the 3 of 2.5.0 (11-pipe, 11-partial, the #[\NoDiscard] warning);
+     * §11 (api/contract) has none.
      */
-    private const PHP_BLOCKS_TOTAL = 33;
+    private const PHP_BLOCKS_TOTAL = 36;
 
     /**
      * The blocks allowed to differ between the languages, none since 2.2.2. In 2.2.1 the 20 blocks whose
@@ -179,7 +181,7 @@ final class DocumentationTreeTest extends TestCase
 
     public function testEveryPageHasTheDeclaredNumberOfPhpBlocks(): void
     {
-        self::assertSame(self::PHP_BLOCKS_TOTAL, array_sum(self::PHP_BLOCKS), 'the table adds up to the 29 blocks of 2.2.0 and the 4 of 2.4.0');
+        self::assertSame(self::PHP_BLOCKS_TOTAL, array_sum(self::PHP_BLOCKS), 'the table adds up to the 29 blocks of 2.2.0, the 4 of 2.4.0 and the 3 of 2.5.0');
         foreach (self::LANGUAGES as $language) {
             $total = 0;
             foreach (self::pages($language) as $page) {

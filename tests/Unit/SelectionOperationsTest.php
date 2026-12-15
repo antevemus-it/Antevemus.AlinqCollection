@@ -294,7 +294,7 @@ class SelectionOperationsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('toDictionary() key 1 produced twice (second time for item at key 1)');
 
-        $collection->toDictionary(
+        $ignored = $collection->toDictionary(
             fn($item) => $item['id'],
             fn($item) => $item['name']
         );
@@ -311,7 +311,7 @@ class SelectionOperationsTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('toDictionary() expects the key selector to return an int, a string or a BackedEnum, float returned for item at key 0');
-        $collection->toDictionary(fn($i) => 1.5);
+        $ignored = $collection->toDictionary(fn($i) => 1.5);
     }
 
     // ===== TO OBJECT TESTS =====
@@ -477,7 +477,7 @@ class SelectionOperationsTest extends TestCase
         $this->assertSame([1, 2, 3], $source->selectMany(fn($x) => $x)->toArray());
 
         $this->expectException(\UnexpectedValueException::class);
-        ALinqCollection::from([1, 2])->selectMany(fn($x) => $x * 10);
+        $ignored = ALinqCollection::from([1, 2])->selectMany(fn($x) => $x * 10);
     }
 }
 

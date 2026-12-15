@@ -20,12 +20,15 @@ use ReflectionFunction;
  *   (`ArgumentCountError: is_int() expects exactly 1 argument, 2 given`), while
  *   `array_map()` and the eager selectors never passed it, so the same callable worked
  *   in one operator and crashed in the next, and the lazy side always passed both.
+ *   A closure built by partial application (PHP 8.6, `trim(?, ...)`) is read like the
+ *   internal function it wraps, by its required parameters (2.5.0, bug #76): the `...`
+ *   brought back `trim()`'s optional `$characters`, which received the key.
  *
  * - hashKey(): a type-aware identity string for distinct(), so `1`, `'1'`, `true` and
  *   `1.0` stay distinct, arrays are compared by value, objects by identity, and no
  *   "Array to string conversion" warning is emitted (bug #39).
  *
- * @version    1.3.1
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.helpers
  * @author     Heliton Junior
@@ -67,11 +70,25 @@ final class ALinqCallable
             return true;
         }
 
-        $parameters = $reflection->isInternal()
+        $parameters = $reflection->isInternal() || self::isPartialApplication($reflection)
             ? $reflection->getNumberOfRequiredParameters()
             : $reflection->getNumberOfParameters();
 
         return $parameters >= 2;
+    }
+
+    /**
+     * Whether the closure was built by partial application (PHP 8.6: `trim(?, ...)`). Its `...`
+     * brings back the optional parameters of the function, which are never a key, so it is read like
+     * an internal function: by its required parameters. Reflection has no method for it; the name of
+     * such a closure is `{closure:pfa:<file>:<line>}`.
+     *
+     * @param ReflectionFunction $reflection
+     * @return bool
+     */
+    private static function isPartialApplication(ReflectionFunction $reflection): bool
+    {
+        return str_starts_with($reflection->getName(), '{closure:pfa:');
     }
 
     /**

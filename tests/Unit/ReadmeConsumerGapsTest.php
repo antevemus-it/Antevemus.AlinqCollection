@@ -46,6 +46,8 @@ final class ReadmeConsumerGapsTest extends TestCase
         '10-grouping' => 6,
         '10-joins' => 3,
         '10-csv' => 2,
+        '11-pipe' => 1,
+        '11-partial' => 3,
     ];
 
     /** The page of docs/<language> that hosts each tested block. */
@@ -61,6 +63,8 @@ final class ReadmeConsumerGapsTest extends TestCase
         '10-grouping' => 'api/lazy-streaming',
         '10-joins' => 'api/lazy-streaming',
         '10-csv' => 'api/lazy-streaming',
+        '11-pipe' => 'api/php-8-5-and-8-6',
+        '11-partial' => 'api/php-8-5-and-8-6',
     ];
 
     /** The README of each language: its only block is the Quick Start, run here too. */
@@ -68,6 +72,8 @@ final class ReadmeConsumerGapsTest extends TestCase
 
     /** Blocks that need ext-intl (StringComparer::culture()). */
     private const NEEDS_INTL = ['7-culture', '6-comparer'];
+    /** Blocks written with syntax of a newer PHP (2.5.0): id => PHP_VERSION_ID it needs. */
+    private const NEEDS_PHP = ['11-pipe' => 80500, '11-partial' => 80600];
 
     /**
      * @return array<string, array{string, string}>
@@ -108,6 +114,9 @@ final class ReadmeConsumerGapsTest extends TestCase
             $this->markTestSkipped("Block $id uses StringComparer::culture(), which needs ext-intl");
         }
 
+        if (PHP_VERSION_ID < (self::NEEDS_PHP[$id] ?? 0)) {
+            $this->markTestSkipped("Block $id is written with syntax of PHP " . intdiv(self::NEEDS_PHP[$id], 10000) . '.' . intdiv(self::NEEDS_PHP[$id] % 10000, 100));
+        }
         $blocks = self::tested($file);
         $this->assertArrayHasKey($id, $blocks, "$file has the tested block $id");
         [$code, $expectations] = self::instrument($blocks[$id]);
@@ -182,7 +191,7 @@ final class ReadmeConsumerGapsTest extends TestCase
             }
             [, $statement, $comment] = $m;
             if (preg_match('/^throws (\w+): (.+)$/', $comment, $t)) {
-                $lines[$n] = 'try { ' . $statement . '; $__results[] = "no exception"; } catch (\Throwable $__e) { $__results[] = [(new \ReflectionClass($__e))->getShortName(), $__e->getMessage()]; }';
+                $lines[$n] = 'try { $__discarded = ' . $statement . '; $__results[] = "no exception"; } catch (\Throwable $__e) { $__results[] = [(new \ReflectionClass($__e))->getShortName(), $__e->getMessage()]; }';
                 $expectations[] = [[$t[1], $t[2]], trim($line)];
                 continue;
             }

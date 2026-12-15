@@ -242,7 +242,7 @@ final class AggregationOrDefaultTest extends TestCase
 
     public function testTheConsumerOldestQuoteIsOneCallWithADefault(): void
     {
-        // Before (Virttus.RentalGuaranteeManager, RentalGuaranteeQuoteList):
+        // Before (the real consumer, its quote list):
         //   $dated_quotes = $quotesCollection->where(fn($q) => !empty($q->created_at));
         //   $oldest_created_at = $dated_quotes->any() ? $dated_quotes->min(fn($q) => strtotime($q->created_at)) : null;
         // After: one call, one pass. strtotime() answers false (not null) for a malformed

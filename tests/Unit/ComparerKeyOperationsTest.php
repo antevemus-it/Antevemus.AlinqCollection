@@ -185,13 +185,13 @@ final class ComparerKeyOperationsTest extends TestCase
         $this->assertSame(['Rio' => 1, 'Recife' => 5], $from([self::CITIES[0], self::CITIES[4]])->toDictionary($byCity, $n, DuplicateKeyPolicy::Throw, $ignoreCase));
 
         try {
-            $from(self::CITIES)->toDictionary($byCity, $n, DuplicateKeyPolicy::Throw, $ignoreCase);
+            $ignored = $from(self::CITIES)->toDictionary($byCity, $n, DuplicateKeyPolicy::Throw, $ignoreCase);
             $this->fail('rio repeats Rio under the comparer');
         } catch (InvalidArgumentException $e) {
             $this->assertSame("toDictionary() key 'Rio' produced twice (second time as 'rio', for item at key 2)", $e->getMessage());
         }
         try {
-            $from([['city' => 'Rio'], ['city' => 'Rio']])->toDictionary($byCity, null, DuplicateKeyPolicy::Throw, $ignoreCase);
+            $ignored = $from([['city' => 'Rio'], ['city' => 'Rio']])->toDictionary($byCity, null, DuplicateKeyPolicy::Throw, $ignoreCase);
             $this->fail('Rio twice');
         } catch (InvalidArgumentException $e) {
             $this->assertSame("toDictionary() key 'Rio' produced twice (second time for item at key 1)", $e->getMessage());
@@ -224,7 +224,7 @@ final class ComparerKeyOperationsTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('groupBy() expects the key selector to return an int, a string or a BackedEnum, null returned for item at key 0');
-        $from([null])->countBy(fn($v) => $v, $recording)->toArray();
+        $ignored = $from([null])->countBy(fn($v) => $v, $recording)->toArray();
     }
 
     /**

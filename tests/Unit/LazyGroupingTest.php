@@ -60,7 +60,7 @@ final class LazyGroupingTest extends TestCase
 
             // a second traversal re-reads the upstream, as orderBy() does: remember() is the way
             try {
-                $result->toArray();
+                $ignored = $result->toArray();
                 $this->fail("$name: a second traversal must re-open the source");
             } catch (RuntimeException $e) {
                 $this->assertSame('opened twice', $e->getMessage(), $name);
@@ -120,7 +120,7 @@ final class LazyGroupingTest extends TestCase
         $stage = ALinqLazyCollection::from([1, 2])->countBy(fn($n) => $n === 2 ? null : 'k');
         $message = 'groupBy() expects the key selector to return an int, a string or a BackedEnum, null returned for item at key 1';
         try {
-            ALinqCollection::from([1, 2])->countBy(fn($n) => $n === 2 ? null : 'k');
+            $ignored = ALinqCollection::from([1, 2])->countBy(fn($n) => $n === 2 ? null : 'k');
             $this->fail('the eager countBy() must throw');
         } catch (InvalidArgumentException $e) {
             $this->assertSame($message, $e->getMessage());
@@ -128,7 +128,7 @@ final class LazyGroupingTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
-        $stage->toArray();
+        $ignored = $stage->toArray();
     }
 
     public function testTheGroupingStagesAreDictionariesDownstream(): void

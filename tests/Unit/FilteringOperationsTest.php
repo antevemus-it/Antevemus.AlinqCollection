@@ -329,7 +329,7 @@ class FilteringOperationsTest extends TestCase
         $this->expectExceptionMessage("Sequence contains more than one element.");
 
         $collection = ALinqCollection::from([1, 2, 3]);
-        $collection->singleOrDefault();
+        $ignored = $collection->singleOrDefault();
     }
 
     // ===== FIND KEY TESTS =====
@@ -439,7 +439,7 @@ class FilteringOperationsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('chunk() expects size to be at least 1, 0 given');
 
-        ALinqCollection::from([1, 2])->chunk(0);
+        $ignored = ALinqCollection::from([1, 2])->chunk(0);
     }
 
     // ===== PAD TESTS =====
@@ -464,7 +464,7 @@ class FilteringOperationsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('pad() expects size to be at least 0, -5 given');
 
-        ALinqCollection::from([1, 2, 3])->pad(-5, 0);
+        $ignored = ALinqCollection::from([1, 2, 3])->pad(-5, 0);
     }
 
     /**
@@ -633,13 +633,13 @@ class FilteringOperationsTest extends TestCase
         $collection = ALinqCollection::from([1, 2, 3, 4, 5]);
 
         try {
-            $collection->take(-2);
+            $ignored = $collection->take(-2);
             $this->fail('take(-2) must throw');
         } catch (\InvalidArgumentException $e) {
             $this->assertSame('take() expects count to be at least 0, -2 given', $e->getMessage());
         }
         try {
-            $collection->skip(-2);
+            $ignored = $collection->skip(-2);
             $this->fail('skip(-2) must throw');
         } catch (\InvalidArgumentException $e) {
             $this->assertSame('skip() expects count to be at least 0, -2 given', $e->getMessage());
@@ -698,8 +698,8 @@ class FilteringOperationsTest extends TestCase
         $pointer = ALinqCollection::from([1, 2, 3]);
         $pointer->next();
         $this->assertSame(2, $pointer->current());
-        $pointer->first();
-        $pointer->last();
+        $ignored = $pointer->first();
+        $ignored = $pointer->last();
         $this->assertSame(2, $pointer->current());
     }
 
@@ -710,7 +710,7 @@ class FilteringOperationsTest extends TestCase
     public function testSingleOrDefaultThrowsOverflowException(): void
     {
         try {
-            ALinqCollection::from([1, 2])->singleOrDefault();
+            $ignored = ALinqCollection::from([1, 2])->singleOrDefault();
             $this->fail('singleOrDefault() with two items must throw');
         } catch (\OverflowException $e) {
             $this->assertInstanceOf(\RuntimeException::class, $e);

@@ -26,7 +26,7 @@ use UnexpectedValueException;
  * (ALinqContract::dictionary(), ALinqContract::lookup()). Since 2.4.0 both take an
  * IALinqEqualityComparer for the keys.
  *
- * @version    2.4.0
+ * @version    2.5.0
  * @package    antevemus
  * @subpackage alinq.traits
  * @author     Heliton Junior
@@ -38,6 +38,7 @@ trait SelectionOperations
     /**
      * Project elements into a new form (Select in LINQ)
      */
+    #[\NoDiscard]
     public function select(callable $selector): IALinqCollection
     {
         // Keys are preserved and handed to a two-parameter selector, so the README's
@@ -59,6 +60,7 @@ trait SelectionOperations
      *
      * @throws UnexpectedValueException When the selector returns a non-iterable value
      */
+    #[\NoDiscard]
     public function selectMany(callable $selector): IALinqCollection
     {
         $selector = ALinqCallable::withKey($selector);
@@ -82,6 +84,7 @@ trait SelectionOperations
     /**
      * Extract a column from a collection of arrays or objects
      */
+    #[\NoDiscard]
     public function column(string|int $columnKey, string|int|null $indexKey = null): IALinqCollection
     {
         return new self(array_column($this->items, $columnKey, $indexKey));
@@ -105,6 +108,7 @@ trait SelectionOperations
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      * @throws InvalidArgumentException when a key is not int/string/BackedEnum or, under Throw, is produced twice
      */
+    #[\NoDiscard]
     public function toDictionary(callable $keySelector, ?callable $elementSelector = null, DuplicateKeyPolicy $onDuplicate = DuplicateKeyPolicy::Throw, ?IALinqEqualityComparer $comparer = null): array
     {
         return ALinqContract::dictionary(
@@ -130,6 +134,7 @@ trait SelectionOperations
      * @param IALinqEqualityComparer|null $comparer The identity of the keys (since 2.4.0)
      * @throws InvalidArgumentException when a key is not int, string or BackedEnum
      */
+    #[\NoDiscard]
     public function toLookup(callable $keySelector, ?callable $elementSelector = null, ?IALinqEqualityComparer $comparer = null): ALinqLookup
     {
         return ALinqContract::lookup(
@@ -143,6 +148,7 @@ trait SelectionOperations
     /**
      * Convert collection to an object
      */
+    #[\NoDiscard]
     public function toObject(): stdClass
     {
         $obj = new stdClass();
@@ -155,6 +161,7 @@ trait SelectionOperations
     /**
      * Flip keys and values in the collection
      */
+    #[\NoDiscard]
     public function flip(): IALinqCollection
     {
         return new self(array_flip($this->items));

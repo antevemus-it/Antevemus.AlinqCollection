@@ -106,7 +106,7 @@ class ALinqCollectionTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage("Count cannot be negative");
 
-        ALinqCollection::repeat('value', -1);
+        $ignored = ALinqCollection::repeat('value', -1);
     }
 
     /**

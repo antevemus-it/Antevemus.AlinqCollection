@@ -91,7 +91,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         $this->assertSame([['value' => '1;2']], ALinqLazyCollection::fromCsv($path, separator: null)->take(1)->toArray());
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('CSV row 2 has 2 fields, header has 1');
-        ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
+        $ignored = ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
     }
 
     public function testATieThrows(): void
@@ -105,7 +105,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         ) {
             $path = $this->file($content);
             try {
-                ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
+                $ignored = ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
                 $this->fail('a tie must throw: ' . json_encode($content));
             } catch (RuntimeException $e) {
                 $this->assertSame(sprintf('Cannot detect the CSV separator of "%s": %s in the first record; pass $separator', $path, $detail), $e->getMessage());
@@ -118,7 +118,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         $path = $this->file('"' . str_repeat('x', 70000) . "\",y\n");
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(sprintf('Cannot detect the CSV separator of "%s": the first record is longer than 65536 bytes; pass $separator', $path));
-        ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
+        $ignored = ALinqLazyCollection::fromCsv($path, separator: null)->toArray();
     }
 
     /**
@@ -138,7 +138,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         $path = $this->file($content);
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('the first record is longer than 65536 bytes');
-        ALinqLazyCollection::fromCsv($path, separator: null, hasHeader: false)->toArray();
+        $ignored = ALinqLazyCollection::fromCsv($path, separator: null, hasHeader: false)->toArray();
     }
 
     public function testTheLastCharacterOfAFileWithoutNewlineCountsOnce(): void
@@ -146,7 +146,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         $path = $this->file('a,b;');
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('"," and ";" both appear 1 times');
-        ALinqLazyCollection::fromCsv($path, separator: null, hasHeader: false)->toArray();
+        $ignored = ALinqLazyCollection::fromCsv($path, separator: null, hasHeader: false)->toArray();
     }
 
     public function testAFirstRecordOfJust64KiBIsRead(): void
@@ -168,7 +168,7 @@ final class CsvSeparatorDetectionTest extends TestCase
         $missing = ALinqLazyCollection::fromCsv($this->dir . '/missing.csv', separator: null);
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(sprintf('Unable to open CSV file for streaming: "%s"', $this->dir . '/missing.csv'));
-        $missing->toArray();
+        $ignored = $missing->toArray();
     }
 
     public function testAStreamThatCannotSeekThrows(): void
@@ -205,7 +205,7 @@ final class CsvSeparatorDetectionTest extends TestCase
             // with an explicit separator the non-seekable stream is read as before
             $this->assertSame([['a' => '1', 'b' => '2']], ALinqLazyCollection::fromCsv('alinqnoseekdetect://x', ';')->toArray());
             try {
-                ALinqLazyCollection::fromCsv('alinqnoseekdetect://x', separator: null)->toArray();
+                $ignored = ALinqLazyCollection::fromCsv('alinqnoseekdetect://x', separator: null)->toArray();
                 $this->fail('detection on a stream that cannot seek must throw');
             } catch (RuntimeException $e) {
                 $this->assertSame('Cannot detect the CSV separator on a stream that cannot seek: "alinqnoseekdetect://x"; pass $separator', $e->getMessage());
